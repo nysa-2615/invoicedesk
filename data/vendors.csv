@@ -1,0 +1,7 @@
+vendor_id,vendor_name,aliases,status,country,currency,gstin,payment_terms,notes
+V001,Shakti Packaging Pvt Ltd,"Shakti Packaging;Shakti Packaging Private Limited",approved,India,INR,07AABCS1429B1ZQ,NET30,Primary packaging supplier
+V002,Nimbus Cloud Services Pvt Ltd,"Nimbus Cloud;Nimbus Cloud Services",approved,India,INR,29AACCN3391K1Z5,NET15,Monthly hosting retainer
+V003,Orion Logistics LLP,"Orion Logistics;Orion Logistics L.L.P.",approved,India,INR,27AAGFO4521M1ZD,NET45,Freight - bills POs in parts
+V004,BlueQuill Stationery Co,"BlueQuill;Blue Quill Stationery",approved,India,INR,06AAFCB7812J1ZR,NET30,Low-value office supplies
+V005,Zenith Facility Management,"Zenith Facilities;Zenith FM",blocked,India,INR,07AAECZ9920L1ZA,NET30,Contract expired 31-Oct-2026 - do not pay
+V006,Arcon Technologies FZ-LLC,"Arcon Technologies;Arcon Tech",approved,UAE,AED,,NET30,Foreign vendor - out of scope for v1

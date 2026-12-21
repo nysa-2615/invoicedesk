@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+*.db
+*.sqlite3
+.DS_Store
+.pytest_cache/
+docs/DAY1_EMAIL.md

@@ -1,0 +1,11 @@
+po_number,vendor_id,vendor_name,po_date,po_amount_gross,currency,amount_billed_to_date,status,tolerance_pct,tolerance_abs,description
+PO-1041,V001,Shakti Packaging Pvt Ltd,2026-11-04,205000.00,INR,0.00,open,2.0,500.00,Corrugated packaging - Q4 replenishment
+PO-1043,V003,Orion Logistics LLP,2026-11-06,105000.00,INR,0.00,open,2.0,500.00,Outbound freight - November
+PO-1045,V002,Nimbus Cloud Services Pvt Ltd,2026-11-03,118000.00,INR,0.00,open,2.0,500.00,Managed hosting + support - November
+PO-1047,V004,BlueQuill Stationery Co,2026-11-09,45500.00,INR,0.00,open,2.0,500.00,Office stationery - Gurugram office
+PO-1049,V001,Shakti Packaging Pvt Ltd,2026-11-12,65000.00,INR,0.00,open,2.0,500.00,Thermal shipping labels
+PO-1051,V004,BlueQuill Stationery Co,2026-11-14,30000.00,INR,0.00,open,2.0,500.00,Printer consumables
+PO-1052,V005,Zenith Facility Management,2026-10-02,72000.00,INR,0.00,open,2.0,500.00,Housekeeping - November (contract lapsed)
+PO-1053,V001,Shakti Packaging Pvt Ltd,2026-09-18,88000.00,INR,88000.00,closed,2.0,500.00,Pallets - fully billed and paid
+PO-1055,V002,Nimbus Cloud Services Pvt Ltd,2026-12-01,118000.00,INR,0.00,open,2.0,500.00,Managed hosting + support - December
+PO-1057,V003,Orion Logistics LLP,2026-12-02,60000.00,INR,0.00,open,5.0,2000.00,Expedited freight - wider tolerance agreed
