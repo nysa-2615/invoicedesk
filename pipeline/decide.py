@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import os
 
+from . import llm
 from .models import (APPROVE, Check, Decision, DuplicateResult, HOLD, InvoiceData,
                      MatchResult, REJECT, STATUS_FAIL, inr)
 
-MODEL = "claude-sonnet-4-5"
 
 
 def _check(checks: list, name: str) -> Check | None:
@@ -132,13 +132,9 @@ def explain(inv: InvoiceData, m: MatchResult, d: Decision, use_llm: bool = True)
         "Reasons: " + "; ".join(d.reasons),
         f"Recommended next step: {d.next_step}",
     ])
-    if use_llm and os.environ.get("ANTHROPIC_API_KEY"):
+    if use_llm and llm.available():
         try:
-            from anthropic import Anthropic
-            resp = Anthropic().messages.create(
-                model=MODEL, max_tokens=300, temperature=0,
-                messages=[{"role": "user", "content": EXPLAIN_PROMPT + "\n\nFACTS:\n" + facts}])
-            return resp.content[0].text.strip()
+            return llm.complete(EXPLAIN_PROMPT + "\n\nFACTS:\n" + facts, max_tokens=300)
         except Exception as e:                      # never let prose break a decision
             return _plain(inv, m, d) + f"\n(LLM explanation unavailable: {e})"
     return _plain(inv, m, d)

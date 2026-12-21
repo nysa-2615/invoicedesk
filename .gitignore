@@ -8,4 +8,5 @@ __pycache__/
 *.sqlite3
 .DS_Store
 .pytest_cache/
-docs/DAY1_EMAIL.md
+
+.streamlit/secrets.toml

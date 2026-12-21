@@ -18,11 +18,37 @@ every step that led to it visible on screen.
 |---|---|---|
 | **1** | Process map, decision rules, assumptions, test data | ✅ **done** |
 | **2–3** | Full six-stage pipeline, running end to end | ✅ **done** |
-| **4–5** | Four edge cases + 25 tests, all passing | ✅ **done** |
-| 6 | Streamlit UI (live run view + dashboard), deploy | ☐ |
+| **4–5** | Four edge cases + 30 tests, all passing | ✅ **done** |
+| **6** | Streamlit UI — live run view, batch, dashboard | ✅ **done** |
+| 6 | Deploy to Streamlit Community Cloud | ☐ |
 | 7 | Record the 5-minute video, submit | ☐ |
 
-## Run it
+## Run the app
+
+```bash
+streamlit run app.py
+```
+
+Three screens:
+
+- **Run** — one invoice, every stage painted as it executes, then the decision card with its reasons. A Hold can be resolved on screen (approve with override, reject, or request information); the override is recorded alongside the process's own decision, never instead of it.
+- **Batch** — all nine in order. The duplicate and the over-billed PO only appear because of what ran before them, so this is the clearest way to show the stateful logic.
+- **Dashboard** — history, outcomes, and what the process has prevented in rupees.
+
+## API key
+
+Any one of these in a `.env` file in the project root. The pipeline picks up whichever is present.
+
+```bash
+GOOGLE_API_KEY=...        # free, from aistudio.google.com/apikey — supports vision
+ANTHROPIC_API_KEY=...
+OPENAI_API_KEY=...
+```
+
+`.env` is in `.gitignore`. On Streamlit Community Cloud, paste the key into **Secrets**
+instead — never into the code.
+
+## Run it from the terminal
 
 ```bash
 python cli.py --all --reset      # process all nine, from a clean history

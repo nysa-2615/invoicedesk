@@ -15,11 +15,14 @@ def money(x) -> Decimal:
 
 
 def inr(x) -> str:
-    """Indian-format currency string: 1,16,820.00"""
-    if x is None:
+    """Indian-format currency string: 1,16,820.00
+    Accepts Decimal, float, int or a numeric string - SQLite hands amounts
+    back as TEXT, so coercion happens here rather than at every call site."""
+    if x is None or x == "":
         return "-"
+    x = money(x)
     neg = x < 0
-    s = f"{abs(money(x)):.2f}"
+    s = f"{abs(x):.2f}"
     whole, dec = s.split(".")
     if len(whole) > 3:
         head, tail = whole[:-3], whole[-3:]

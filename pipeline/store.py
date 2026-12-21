@@ -26,7 +26,11 @@ CREATE TABLE IF NOT EXISTS runs (
   decision         TEXT,
   rule_id          TEXT,
   reasons          TEXT,
-  payload          TEXT
+  payload          TEXT,
+  override_decision TEXT,
+  override_reason   TEXT,
+  override_by       TEXT,
+  override_at       TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_dup ON runs(vendor_id, invoice_no_norm, total);
 CREATE INDEX IF NOT EXISTS idx_po  ON runs(po_number, decision);
@@ -40,6 +44,11 @@ class Store:
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        for col in ("override_decision", "override_reason", "override_by", "override_at"):
+            try:                                   # migrate databases made before overrides
+                self.conn.execute(f"ALTER TABLE runs ADD COLUMN {col} TEXT")
+            except sqlite3.OperationalError:
+                pass
         self.conn.commit()
 
     # ---- reads used by the pipeline ------------------------------------
@@ -86,6 +95,44 @@ class Store:
              json.dumps(result.to_dict())))
         self.conn.commit()
         return cur.lastrowid
+
+    def resolve(self, run_id: int, decision: str, reason: str, by: str = "AP reviewer") -> None:
+        """Record a human's resolution of a HOLD. The original decision is never
+        overwritten - the override sits alongside it, so the audit trail shows
+        both what the process said and what the person did."""
+        self.conn.execute(
+            "UPDATE runs SET override_decision=?, override_reason=?, override_by=?, "
+            "override_at=? WHERE id=?",
+            (decision, reason, by, datetime.now().isoformat(timespec="seconds"), run_id))
+        self.conn.commit()
+
+    def effective_decision(self, row: dict) -> str:
+        return row.get("override_decision") or row["decision"]
+
+    def impact(self) -> dict:
+        """Money terms, for the dashboard. This is what a finance buyer cares about."""
+        import json as _json
+        dup_blocked = Decimal("0")
+        over_caught = Decimal("0")
+        blocked_vendor = Decimal("0")
+        auto, total = 0, 0
+        for r in self.all_runs():
+            total += 1
+            if r["decision"] in ("APPROVE", "REJECT"):
+                auto += 1
+            amt = Decimal(r["total"]) if r["total"] else Decimal("0")
+            if r["rule_id"] == "R1":
+                dup_blocked += amt
+            elif r["rule_id"] == "R2":
+                blocked_vendor += amt
+            elif r["rule_id"] == "R11":
+                try:
+                    v = _json.loads(r["payload"])["match"]["variance"]
+                    over_caught += Decimal(v)
+                except Exception:
+                    pass
+        return {"duplicate_blocked": dup_blocked, "overbilling_caught": over_caught,
+                "blocked_vendor": blocked_vendor, "auto_decided": auto, "total": total}
 
     # ---- dashboard -------------------------------------------------------
     def all_runs(self) -> list:

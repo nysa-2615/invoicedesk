@@ -194,3 +194,17 @@ def test_all_invoices_match_expected_outcomes(store):
     for p in sorted(glob.glob(os.path.join(INV, "*.pdf"))):
         got[os.path.basename(p)] = run(p, store).decision.outcome
     assert got == expected
+
+
+# ------------------------------------------------------ currency format -----
+
+@pytest.mark.parametrize("value,expected", [
+    (Decimal("116820.00"), "INR 1,16,820.00"),
+    ("45076.00", "INR 45,076.00"),          # SQLite returns TEXT
+    (180, "INR 180.00"),
+    (Decimal("-1686.00"), "-INR 1,686.00"),
+    (None, "-"),
+])
+def test_indian_currency_format(value, expected):
+    from pipeline.models import inr
+    assert inr(value) == expected

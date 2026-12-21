@@ -14,18 +14,17 @@ the PDF bytes, so a rehearsed demo never depends on the network.
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
 import os
 import re
 from decimal import Decimal, InvalidOperation
 
+from . import llm
 from .models import InvoiceData, LineItem, money
 
 CACHE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                           "data", "extraction_cache.json")
-MODEL = "claude-sonnet-4-5"
 
 SCHEMA_PROMPT = """You are reading a single vendor invoice for an accounts-payable team.
 
@@ -111,29 +110,15 @@ def _from_dict(d: dict, source_type: str, extractor: str) -> InvoiceData:
 # ------------------------------------------------------------------ llm ----
 
 def _extract_llm(intake: dict) -> InvoiceData:
-    from anthropic import Anthropic
-
-    client = Anthropic()
     if intake["source_type"] == "text":
-        content = [{"type": "text",
-                    "text": SCHEMA_PROMPT + "\n\nINVOICE TEXT:\n" + intake["text"]}]
+        txt = llm.complete(SCHEMA_PROMPT + "\n\nINVOICE TEXT:\n" + intake["text"])
     else:
         from .intake import page_image_png
-        png = page_image_png(intake["pdf_bytes"])
-        content = [
-            {"type": "image", "source": {"type": "base64", "media_type": "image/png",
-                                         "data": base64.b64encode(png).decode()}},
-            {"type": "text", "text": SCHEMA_PROMPT +
-             "\n\nThis is a scanned image of an invoice. Read it carefully."},
-        ]
-
-    resp = client.messages.create(
-        model=MODEL, max_tokens=2000, temperature=0,
-        messages=[{"role": "user", "content": content}],
-    )
-    txt = resp.content[0].text.strip()
+        txt = llm.complete(
+            SCHEMA_PROMPT + "\n\nThis is a scanned image of an invoice. Read it carefully.",
+            image_png=page_image_png(intake["pdf_bytes"]))
     txt = re.sub(r"^```(?:json)?|```$", "", txt, flags=re.MULTILINE).strip()
-    return _from_dict(json.loads(txt), intake["source_type"], f"llm:{MODEL}")
+    return _from_dict(json.loads(txt), intake["source_type"], llm.describe())
 
 
 # ------------------------------------------------------------ heuristic ----
@@ -149,8 +134,8 @@ def _extract_heuristic(intake: dict) -> InvoiceData:
     if intake["source_type"] == "scan":
         raise ExtractionUnavailable(
             "This invoice is an image with no machine-readable text. The regex "
-            "backend cannot read it - it needs the vision model. Run with "
-            "--backend llm (requires ANTHROPIC_API_KEY)."
+            "reader cannot see it - it needs a vision model. Add an API key to "
+            ".env (a free Google AI Studio key works) and run with backend 'llm'."
         )
 
     t = intake["text"]
@@ -242,7 +227,7 @@ def extract(intake: dict, backend: str = "auto", use_cache: bool = True) -> Invo
         if key in cache:
             return _from_dict(cache[key]["data"], intake["source_type"],
                               cache[key].get("extractor", "cache") + " (cached)")
-        backend = "llm" if os.environ.get("ANTHROPIC_API_KEY") else "heuristic"
+        backend = "llm" if llm.available() else "heuristic"
 
     if backend == "llm":
         data = _extract_llm(intake)
