@@ -1,0 +1,272 @@
+{
+  "fb519e028bc13b54": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "Nimbus Cloud Services Pvt Ltd",
+      "invoice_no": null,
+      "invoice_date": "2026-11-25",
+      "po_ref": null,
+      "po_hint": "As per our order dated 03 Nov 2026.",
+      "line_items": [
+        {
+          "description": "Managed hosting - November 2026",
+          "quantity": null,
+          "unit_price": null,
+          "amount": "85000.00"
+        },
+        {
+          "description": "Priority support retainer",
+          "quantity": null,
+          "unit_price": null,
+          "amount": "14000.00"
+        }
+      ],
+      "subtotal": "99000.00",
+      "tax": "17820.00",
+      "total": "116820.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "29AACCN3391K1Z5"
+    }
+  },
+  "98c27eb1be949b03": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "SHAKTI PACKAGING PVT LTD",
+      "invoice_no": "INV-2026-0117",
+      "invoice_date": "2026-11-18",
+      "po_ref": "PO-1041",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "Corrugated boxes 5x5x5 (3-ply)",
+          "quantity": "500.00",
+          "unit_price": "142.00",
+          "amount": "71000.00"
+        },
+        {
+          "description": "Bubble wrap roll 1m x 100m",
+          "quantity": "40.00",
+          "unit_price": "890.00",
+          "amount": "35600.00"
+        },
+        {
+          "description": "Pallet stretch wrap 23 micron",
+          "quantity": "120.00",
+          "unit_price": "310.00",
+          "amount": "37200.00"
+        },
+        {
+          "description": "Packing tape 48mm (bulk)",
+          "quantity": "300.00",
+          "unit_price": "95.00",
+          "amount": "28500.00"
+        }
+      ],
+      "subtotal": "172300.00",
+      "tax": "31014.00",
+      "total": "203314.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "07AABCS1429B1ZQ"
+    }
+  },
+  "6af54f774594831f": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "BlueQuill Stationery Co",
+      "invoice_no": "INV-0042",
+      "invoice_date": "2026-11-20",
+      "po_ref": "PO-1047",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "A4 copier paper 75 GSM (ream)",
+          "quantity": "60.00",
+          "unit_price": "310.00",
+          "amount": "18600.00"
+        },
+        {
+          "description": "Ball pens - box of 50",
+          "quantity": "40.00",
+          "unit_price": "220.00",
+          "amount": "8800.00"
+        },
+        {
+          "description": "Box files, spine 75mm",
+          "quantity": "150.00",
+          "unit_price": "72.00",
+          "amount": "10800.00"
+        }
+      ],
+      "subtotal": "38200.00",
+      "tax": "6876.00",
+      "total": "45076.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "06AAFCB7812J1ZR"
+    }
+  },
+  "6fd4bdbba771bff0": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "Blue Quill Stationery",
+      "invoice_no": "42",
+      "invoice_date": "2026-12-02",
+      "po_ref": "PO-1047",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "A4 copier paper 75 GSM (ream)",
+          "quantity": null,
+          "unit_price": null,
+          "amount": "18600.00"
+        },
+        {
+          "description": "Ball pens - box of 50",
+          "quantity": null,
+          "unit_price": null,
+          "amount": "8800.00"
+        },
+        {
+          "description": "Box files, spine 75mm",
+          "quantity": null,
+          "unit_price": null,
+          "amount": "10800.00"
+        }
+      ],
+      "subtotal": "38200.00",
+      "tax": "6876.00",
+      "total": "45076.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "06AAFCB7812J1ZR"
+    }
+  },
+  "d5bfaadfa2f40832": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "ORION LOGISTICS LLP",
+      "invoice_no": "INV-2026-0088",
+      "invoice_date": "2026-11-21",
+      "po_ref": "PO-1043",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "Outbound freight - 12 trips, Gurugram-Mumbai",
+          "quantity": "12.00",
+          "unit_price": "4250.00",
+          "amount": "51000.00"
+        }
+      ],
+      "subtotal": "51000.00",
+      "tax": "9180.00",
+      "total": "60180.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "27AAGFO4521M1ZD"
+    }
+  },
+  "87c3b9d11df9d305": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "ORION LOGISTICS LLP",
+      "invoice_no": "INV-2026-0091",
+      "invoice_date": "2026-11-29",
+      "po_ref": "PO-1043",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "Outbound freight - 10 trips, Gurugram-Mumbai",
+          "quantity": "10.00",
+          "unit_price": "4250.00",
+          "amount": "42500.00"
+        }
+      ],
+      "subtotal": "42500.00",
+      "tax": "7650.00",
+      "total": "50150.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "27AAGFO4521M1ZD"
+    }
+  },
+  "df917b17d1b0f64b": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "Shakti Packaging Pvt Ltd",
+      "invoice_no": "INV-2026-0121",
+      "invoice_date": "2026-11-27",
+      "po_ref": "PO-1049",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "Thermal shipping labels 100x150mm",
+          "quantity": null,
+          "unit_price": null,
+          "amount": "65180.00"
+        }
+      ],
+      "subtotal": "55237.29",
+      "tax": "9942.71",
+      "total": "65180.00",
+      "currency": "INR",
+      "tax_inclusive": true,
+      "gstin": "07AABCS1429B1ZQ"
+    }
+  },
+  "e83de68ce7fe4f76": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "BlueQuill Stationery Co",
+      "invoice_no": "INV-2026-0124",
+      "invoice_date": "2026-11-30",
+      "po_ref": "PO-1051",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "Toner cartridge TN-2365 (inclusive of GST)",
+          "quantity": "12.00",
+          "unit_price": "1875.00",
+          "amount": "22500.00"
+        },
+        {
+          "description": "Drum unit DR-2355 (inclusive of GST)",
+          "quantity": "4.00",
+          "unit_price": "2100.00",
+          "amount": "8400.00"
+        }
+      ],
+      "subtotal": "26186.44",
+      "tax": "4713.56",
+      "total": "30900.00",
+      "currency": "INR",
+      "tax_inclusive": true,
+      "gstin": "06AAFCB7812J1ZR"
+    }
+  },
+  "728e0f76999bb162": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "ZENITH FACILITY MANAGEMENT",
+      "invoice_no": "INV-ZFM-556",
+      "invoice_date": "2026-11-26",
+      "po_ref": "PO-1052",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "Housekeeping services - November 2026",
+          "quantity": "1.00",
+          "unit_price": "61016.95",
+          "amount": "61016.95"
+        }
+      ],
+      "subtotal": "61016.95",
+      "tax": "10983.05",
+      "total": "72000.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "07AAECZ9920L1ZA"
+    }
+  }
+}

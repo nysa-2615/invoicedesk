@@ -18,6 +18,17 @@ from decimal import Decimal
 
 import streamlit as st
 
+# Streamlit Community Cloud has no .env file - the key is entered in the app's
+# Secrets box and arrives as st.secrets. Copy it into the environment before the
+# pipeline is imported, so the same code path works locally and when deployed.
+try:
+    for _k in ("GOOGLE_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY",
+               "OPENAI_API_KEY", "PREFER_IPV4"):
+        if _k in st.secrets:
+            os.environ.setdefault(_k, str(st.secrets[_k]))
+except Exception:
+    pass                      # no secrets file locally, which is normal
+
 from pipeline import llm
 from pipeline.intake import page_image_png
 from pipeline.models import STATUS_FAIL, STATUS_PASS, STATUS_WARN, inr
