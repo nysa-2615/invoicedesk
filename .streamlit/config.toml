@@ -1,8 +1,11 @@
 [theme]
-primaryColor = "#1f5f8b"
+# Deep indigo as the single brand accent. Chosen to sit well away from the
+# green / amber / red status palette, so a brand-coloured control is never
+# mistaken for a decision.
+primaryColor = "#4338CA"
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f6f7f9"
-textColor = "#1f2937"
+secondaryBackgroundColor = "#f4f5f7"
+textColor = "#191919"
 font = "sans serif"
 
 [server]

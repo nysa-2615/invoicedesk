@@ -208,3 +208,81 @@ def test_all_invoices_match_expected_outcomes(store):
 def test_indian_currency_format(value, expected):
     from pipeline.models import inr
     assert inr(value) == expected
+
+
+# ------------------------------------------------------ uploaded ledgers -----
+
+def test_uploaded_po_ledger_changes_the_decision(store):
+    """The same invoice, checked against a different purchase-order file."""
+    from pipeline.reference import load_pos, load_vendors, pos_from_text
+    import csv, io
+
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "data", "purchase_orders.csv"))))
+    for r in rows:
+        if r["po_number"] == "PO-1041":
+            r["po_amount_gross"] = "150000.00"
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=rows[0].keys())
+    w.writeheader(); w.writerows(rows)
+
+    path = inv_path("01")
+    default = run_invoice(path, store, file_name="01", backend="heuristic",
+                          use_llm_prose=False)
+    assert default.decision.outcome == "APPROVE"
+
+    store.reset()
+    custom = run_invoice(path, store, file_name="01", backend="heuristic",
+                         use_llm_prose=False, vendors=load_vendors(),
+                         pos=pos_from_text(buf.getvalue()))
+    assert custom.decision.outcome == "HOLD"
+    assert custom.decision.rule_id == "R11"
+    assert custom.match.variance == Decimal("53314.00")
+
+
+def test_uploaded_vendor_file_is_validated():
+    from pipeline.reference import ReferenceDataError, vendors_from_text
+    with pytest.raises(ReferenceDataError) as e:
+        vendors_from_text("po_number,vendor_id\nPO-1,V1\n")
+    assert "missing required column" in str(e.value)
+
+    with pytest.raises(ReferenceDataError) as e:
+        vendors_from_text("vendor_id,vendor_name,status\nV1,Acme,open\n")
+    assert "not understood" in str(e.value)
+
+
+def test_uploaded_po_file_fills_in_sensible_defaults():
+    from pipeline.reference import pos_from_text
+    po = pos_from_text("po_number,vendor_id,po_amount_gross\nPO-9,V001,100000\n")[0]
+    assert po["tolerance_abs"] == Decimal("500.00")
+    assert po["tolerance_pct"] == Decimal("2.0")
+    assert po["status"] == "open"
+    assert po["amount_billed_to_date"] == Decimal("0")
+
+
+def test_po_numbers_match_across_house_styles():
+    from pipeline.match import norm_po
+    assert norm_po("PO-1041") == norm_po("po 1041") == norm_po("PO1041")
+    assert norm_po("310002177/74") == norm_po("310002177-74")
+    # leading zeros are kept on purpose: these may be different orders
+    assert norm_po("PO-0041") != norm_po("PO-41")
+    # and a genuinely different number must never collide
+    assert norm_po("3100021774") != norm_po("310002177/74")
+
+
+def test_medium_match_says_why_the_printed_po_was_not_used():
+    """'No PO number printed' and 'printed one we don't hold' need different follow-up."""
+    from pipeline.match import match
+    from pipeline.models import InvoiceData
+    from pipeline.models import money
+
+    base = dict(vendor_name="Shakti Packaging Pvt Ltd", invoice_no="X-1",
+                invoice_date="2026-11-20", subtotal=money("173995.00"),
+                tax=money("31314.00"), total=money("205000.00"), currency="INR")
+
+    silent = match(InvoiceData(po_ref=None, **base))
+    printed = match(InvoiceData(po_ref="BOGUS-999", **base))
+
+    assert silent.po_confidence == printed.po_confidence == "MEDIUM"
+    assert "no PO number printed" in silent.po_match_method
+    assert "BOGUS-999" in printed.po_match_method
+    assert "not in the PO ledger" in printed.po_match_method

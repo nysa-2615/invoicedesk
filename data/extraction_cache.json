@@ -268,5 +268,29 @@
       "tax_inclusive": false,
       "gstin": "07AAECZ9920L1ZA"
     }
+  },
+  "e073573d65976d1f": {
+    "extractor": "gemini:gemini-3.5-flash",
+    "data": {
+      "vendor_name": "AKSARA ENTERPRISES",
+      "invoice_no": "AE/26-27/84",
+      "invoice_date": "2026-12-21",
+      "po_ref": "3100021774",
+      "po_hint": null,
+      "line_items": [
+        {
+          "description": "G5AC DRIER FILTER DRYALL",
+          "quantity": "17.00",
+          "unit_price": "1615.00",
+          "amount": "27455.00"
+        }
+      ],
+      "subtotal": "27455.00",
+      "tax": "4941.90",
+      "total": "32397.00",
+      "currency": "INR",
+      "tax_inclusive": false,
+      "gstin": "09ACNFA2870K1ZY"
+    }
   }
 }

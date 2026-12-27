@@ -144,6 +144,29 @@ class Store:
         row = cur.fetchone()
         return dict(row) if row else None
 
+    def override_patterns(self) -> list:
+        """Where the rules and the humans disagree, rule by rule.
+
+        A rule that is overridden most of the time is not protecting anyone -
+        it is generating work. This is the process telling its owner which of
+        its own thresholds to revisit, from data it already collects.
+        """
+        cur = self.conn.execute(
+            "SELECT rule_id, decision, COUNT(*) AS fired, "
+            "SUM(CASE WHEN override_decision IS NOT NULL "
+            "         AND override_decision != '' THEN 1 ELSE 0 END) AS overridden "
+            "FROM runs GROUP BY rule_id, decision ORDER BY fired DESC")
+        out = []
+        for r in cur.fetchall():
+            fired = r["fired"] or 0
+            over = r["overridden"] or 0
+            if not fired:
+                continue
+            out.append({"rule_id": r["rule_id"], "decision": r["decision"],
+                        "fired": fired, "overridden": over,
+                        "rate": over / fired})
+        return out
+
     def counts(self) -> dict:
         cur = self.conn.execute("SELECT decision, COUNT(*) c FROM runs GROUP BY decision")
         return {r["decision"]: r["c"] for r in cur.fetchall()}

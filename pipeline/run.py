@@ -18,9 +18,12 @@ from .validate import validate
 
 def run_invoice(path_or_bytes, store: Store, file_name: str = "",
                 backend: str = "auto", use_llm_prose: bool = True,
-                on_stage=None) -> RunResult:
+                on_stage=None, vendors=None, pos=None) -> RunResult:
     """Process one invoice. on_stage(StageLog) is called as each stage finishes,
-    which is what drives the live run view."""
+    which is what drives the live run view.
+
+    vendors / pos override the CSVs in data/ - that is how the UI runs an
+    invoice against an uploaded ledger."""
     res = RunResult(file_name=file_name or str(path_or_bytes),
                     created_at=datetime.now().isoformat(timespec="seconds"))
 
@@ -68,7 +71,8 @@ def run_invoice(path_or_bytes, store: Store, file_name: str = "",
 
     # 4 - match
     done = stage("Match")
-    res.match = match(res.invoice, billed_extra=store.billed_by_po())
+    res.match = match(res.invoice, billed_extra=store.billed_by_po(),
+                      vendors=vendors, pos=pos)
     m = res.match
     done(STATUS_PASS if m.po_confidence == "HIGH" else STATUS_WARN,
          f"vendor {m.vendor_id or 'UNKNOWN'} ({m.vendor_match_method}), "

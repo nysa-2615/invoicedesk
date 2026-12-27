@@ -27,6 +27,20 @@ CANDIDATE_WINDOW = Decimal("0.10")      # +/-10% of the PO value to be a candida
 _SUFFIXES = r"\b(pvt|private|ltd|limited|llp|l\.l\.p|inc|co|company|corp|fz|llc)\b"
 
 
+def norm_po(raw: str | None) -> str:
+    """PO numbers for comparison: case, spaces and punctuation are house style.
+
+    Deliberately NOT as aggressive as normalise_invoice_no - leading zeros are
+    kept, because PO-0041 and PO-41 are plausibly different orders in a system
+    that pads its numbers.
+    """
+    if not raw:
+        return ""
+    s = re.sub(r"[^A-Za-z0-9]", "", raw).upper()
+    s = re.sub(r"^PO(?=\d)", "", s)
+    return s
+
+
 def norm_name(s: str) -> str:
     s = (s or "").lower()
     s = re.sub(r"[^a-z0-9\s]", " ", s)
@@ -85,7 +99,22 @@ def match(inv: InvoiceData, billed_extra: dict | None = None,
                 chosen, r.po_confidence, r.po_match_method = po, "HIGH", "PO number printed on the invoice"
                 break
         if not chosen:
-            r.po_match_method = f"'{inv.po_ref}' is not in the PO ledger"
+            # Same PO, different house style: the invoice prints 3100021774,
+            # the procurement system holds 310002177/74. Punctuation and an
+            # optional "PO" prefix are formatting, not identity - exactly the
+            # reasoning normalise_invoice_no() already applies to invoice
+            # numbers. Digits and letters must still agree exactly.
+            nref = norm_po(inv.po_ref)
+            hits = [po for po in pos if nref and norm_po(po["po_number"]) == nref]
+            if len(hits) == 1:
+                chosen, r.po_confidence = hits[0], "HIGH"
+                r.po_match_method = ("PO number printed on the invoice "
+                                     f"(as '{inv.po_ref}'; ledger holds '{hits[0]['po_number']}')")
+            elif len(hits) > 1:
+                r.po_match_method = (f"'{inv.po_ref}' matches {len(hits)} POs once "
+                                     "punctuation is ignored - too ambiguous to use")
+            else:
+                r.po_match_method = f"'{inv.po_ref}' is not in the PO ledger"
 
     # b) fall back to vendor + amount, restricted to POs raised on or before
     #    the invoice date - a PO cut after the invoice cannot be its parent
@@ -109,7 +138,14 @@ def match(inv: InvoiceData, billed_extra: dict | None = None,
         r.candidates = [c["po_number"] for c in cands]
         if len(cands) == 1:
             chosen, r.po_confidence = cands[0], "MEDIUM"
-            r.po_match_method = "matched on vendor and amount - no PO number printed"
+            # Say which of the two situations this is. "No PO number printed"
+            # and "the printed number is not one of ours" need different
+            # follow-up from AP, so the audit trail must not blur them.
+            if inv.po_ref:
+                r.po_match_method = (f"matched on vendor and amount - the number printed "
+                                     f"on the invoice, '{inv.po_ref}', is not in the PO ledger")
+            else:
+                r.po_match_method = "matched on vendor and amount - no PO number printed"
         elif len(cands) > 1:
             r.po_confidence = "AMBIGUOUS"
             r.po_match_method = f"{len(cands)} POs fit this vendor and amount: " + ", ".join(r.candidates)
